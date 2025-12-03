@@ -1,0 +1,47 @@
+// Cloudstream IPTV-org Plugin
+package com.iptvorg
+
+import com.lagradost.cloudstream3.*
+import com.lagradost.cloudstream3.utils.*
+
+class IptvOrg : MainAPI() {
+    override var mainUrl = "https://iptv-org.github.io/iptv"
+    override var name = "IPTV-org"
+    override val supportedTypes = setOf(TvType.Live)
+
+    override suspend fun loadHomePage(): HomePageResponse {
+        val home = listOf(
+            HomePageList("Indonesia", loadM3U("$mainUrl/countries/id.m3u"), false),
+            HomePageList("Sports", loadM3U("$mainUrl/categories/sports.m3u"), false),
+            HomePageList("News", loadM3U("$mainUrl/categories/news.m3u"), false),
+            HomePageList("Entertainment", loadM3U("$mainUrl/categories/entertainment.m3u"), false)
+        )
+        return HomePageResponse(home)
+    }
+
+    private suspend fun loadM3U(url: String): List<SearchResponse> {
+        val data = app.get(url).text
+        val regex = Regex("#EXTINF:.*?,(.*?)\\n(.*?)\\n")
+        return regex.findAll(data).map {
+            val name = it.groupValues[1]
+            val link = it.groupValues[2]
+            MovieSearchResponse(name, link, TvType.Live, posterUrl = null)
+        }.toList()
+    }
+
+    override suspend fun load(url: String): LoadResponse {
+        return MovieLoadResponse(
+            name = url.substringAfterLast("/"),
+            url = url,
+            dataUrl = url,
+            tvType = TvType.Live,
+            posterUrl = null
+        )
+    }
+
+    override suspend fun loadLinks(data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -> Unit,
+                                  callback: (ExtractorLink) -> Unit): Boolean {
+        callback(ExtractorLink("IPTV Stream", name, data, "", Qualities.Unknown.value))
+        return true
+    }
+}
