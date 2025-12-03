@@ -1,0 +1,13 @@
+{
+  "name": "IPTV-org Repo",
+  "plugins": [
+    {
+      "name": "IPTV-org",
+      "authors": ["ChatGPT"],
+      "version": "1.0.0",
+      "url": "https://raw.githubusercontent.com/rchmtr/cloudstream-iptv-org/main/iptv-org.cs3",
+      "iconUrl": "https://iptv-org.github.io/resources/logo.png",
+      "id": "iptvorg"
+    }
+  ]
+}
